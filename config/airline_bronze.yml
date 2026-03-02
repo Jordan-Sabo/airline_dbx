@@ -1,0 +1,151 @@
+# =============================================================================
+# Airline Bronze Layer Ingestion Pipeline
+# =============================================================================
+# Reads raw CSV files from a Unity Catalog Volume and writes them as Delta
+# tables into the bronze schema.  No business logic is applied — this layer
+# is a faithful, append-friendly copy of the raw source data plus audit cols.
+#
+# Update 'catalog' and the Volume paths to match your workspace before running.
+# =============================================================================
+
+pipeline:
+  name: airline_bronze_ingestion
+  description: "Ingest raw airline, airport, and flight data to the bronze layer"
+
+  # Default catalog/schema applied to every target that does not override them.
+  catalog: main
+  schema:  bronze
+
+  # Set to true to record rows_written in the run results (adds an extra Spark
+  # action per target — leave false for large datasets).
+  count_rows: true
+
+
+# =============================================================================
+# Sources — where to read raw data from
+# =============================================================================
+# Each source is a named, reusable reader block.
+# 'path' must point to a Unity Catalog Volume directory or a DBFS path.
+# Multiple targets can share the same source (DataFrame is cached).
+# =============================================================================
+
+sources:
+
+  - name: airlines_raw
+    format: csv
+    # Upload data/sample/airlines.csv here before running
+    path: /Volumes/main/landing/raw/airlines/
+    options:
+      header: "true"
+      inferSchema: "true"
+
+  - name: airports_raw
+    format: csv
+    # Upload data/sample/airports.csv here before running
+    path: /Volumes/main/landing/raw/airports/
+    options:
+      header: "true"
+      inferSchema: "true"
+
+  - name: flights_raw
+    format: csv
+    # Upload data/sample/flights.csv here before running
+    path: /Volumes/main/landing/raw/flights/
+    options:
+      header: "true"
+      inferSchema: "true"
+
+
+# =============================================================================
+# Targets — Delta tables to write into Unity Catalog
+# =============================================================================
+# Each target references a source by name, optionally applies column-level
+# transforms, and writes the result to catalog.schema.table.
+#
+# Supported write modes: overwrite | append | merge (Delta only)
+# cluster_by: uses Liquid Clustering (preferred over partition_by for Delta)
+# =============================================================================
+
+targets:
+
+  # ---------------------------------------------------------------------------
+  # bronze.airlines
+  # ---------------------------------------------------------------------------
+  - name: bronze_airlines
+    source: airlines_raw
+    table: airlines
+    mode: overwrite
+    comment: "Raw airline carrier data ingested from source CSV — bronze layer"
+
+    # Liquid Clustering — good for queries that filter/join on iata_code
+    cluster_by:
+      - iata_code
+
+    # Trim any stray whitespace the source CSV may carry
+    transforms:
+      - { op: trim, column: iata_code }
+      - { op: trim, column: icao_code }
+      - { op: upper, column: iata_code }
+      - { op: upper, column: icao_code }
+
+    # Standard bronze audit columns added to every row
+    metadata:
+      add_ingested_at: true      # _ingested_at   TIMESTAMP
+      add_pipeline_name: true    # _pipeline_name STRING
+      add_source_name: true      # _source_name   STRING
+
+  # ---------------------------------------------------------------------------
+  # bronze.airports
+  # ---------------------------------------------------------------------------
+  - name: bronze_airports
+    source: airports_raw
+    table: airports
+    mode: overwrite
+    comment: "Raw airport reference data ingested from source CSV — bronze layer"
+
+    cluster_by:
+      - iata_code
+
+    transforms:
+      - { op: trim,  column: iata_code }
+      - { op: upper, column: iata_code }
+      - { op: trim,  column: icao_code }
+      - { op: upper, column: icao_code }
+
+    metadata:
+      add_ingested_at: true
+      add_pipeline_name: true
+      add_source_name: true
+
+  # ---------------------------------------------------------------------------
+  # bronze.flights
+  # ---------------------------------------------------------------------------
+  - name: bronze_flights
+    source: flights_raw
+    table: flights
+    mode: overwrite
+    comment: "Raw flight-level BTS data ingested from source CSV — bronze layer"
+
+    # Cluster on fl_date for efficient time-range queries downstream
+    cluster_by:
+      - fl_date
+
+    transforms:
+      - { op: trim,  column: carrier }
+      - { op: upper, column: carrier }
+      - { op: trim,  column: origin }
+      - { op: upper, column: origin }
+      - { op: trim,  column: dest }
+      - { op: upper, column: dest }
+      # Cast numeric fields that inferSchema may read as strings
+      - { op: cast, column: dep_delay,  type: double }
+      - { op: cast, column: arr_delay,  type: double }
+      - { op: cast, column: distance,   type: integer }
+      - { op: cast, column: air_time,   type: integer }
+      - { op: cast, column: cancelled,  type: integer }
+      - { op: cast, column: diverted,   type: integer }
+
+    metadata:
+      add_ingested_at: true
+      add_pipeline_name: true
+      add_source_name: true

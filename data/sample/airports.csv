@@ -1,0 +1,21 @@
+airport_id,airport_name,city,state,country,iata_code,icao_code,latitude,longitude,altitude_ft,timezone,dst
+1,Hartsfield-Jackson Atlanta International Airport,Atlanta,GA,United States,ATL,KATL,33.6367,-84.4281,1026,America/New_York,A
+2,Los Angeles International Airport,Los Angeles,CA,United States,LAX,KLAX,33.9425,-118.4081,125,America/Los_Angeles,A
+3,O'Hare International Airport,Chicago,IL,United States,ORD,KORD,41.9786,-87.9048,668,America/Chicago,A
+4,Dallas/Fort Worth International Airport,Dallas,TX,United States,DFW,KDFW,32.8998,-97.0403,607,America/Chicago,A
+5,Denver International Airport,Denver,CO,United States,DEN,KDEN,39.8561,-104.6737,5431,America/Denver,A
+6,John F. Kennedy International Airport,New York,NY,United States,JFK,KJFK,40.6399,-73.7787,13,America/New_York,A
+7,San Francisco International Airport,San Francisco,CA,United States,SFO,KSFO,37.6189,-122.3750,13,America/Los_Angeles,A
+8,Seattle-Tacoma International Airport,Seattle,WA,United States,SEA,KSEA,47.4499,-122.3117,432,America/Los_Angeles,A
+9,Harry Reid International Airport,Las Vegas,NV,United States,LAS,KLAS,36.0801,-115.1523,2141,America/Los_Angeles,A
+10,Miami International Airport,Miami,FL,United States,MIA,KMIA,25.7959,-80.2870,8,America/New_York,A
+11,Phoenix Sky Harbor International Airport,Phoenix,AZ,United States,PHX,KPHX,33.4343,-112.0080,1135,America/Phoenix,A
+12,George Bush Intercontinental Airport,Houston,TX,United States,IAH,KIAH,29.9844,-95.3414,97,America/Chicago,A
+13,Logan International Airport,Boston,MA,United States,BOS,KBOS,42.3643,-71.0052,20,America/New_York,A
+14,Minneapolis-Saint Paul International Airport,Minneapolis,MN,United States,MSP,KMSP,44.8848,-93.2223,841,America/Chicago,A
+15,Detroit Metropolitan Wayne County Airport,Detroit,MI,United States,DTW,KDTW,42.2162,-83.3554,645,America/New_York,A
+16,Charlotte Douglas International Airport,Charlotte,NC,United States,CLT,KCLT,35.2140,-80.9431,748,America/New_York,A
+17,Portland International Airport,Portland,OR,United States,PDX,KPDX,45.5887,-122.5975,31,America/Los_Angeles,A
+18,Salt Lake City International Airport,Salt Lake City,UT,United States,SLC,KSLC,40.7884,-111.9778,4227,America/Denver,A
+19,Ronald Reagan Washington National Airport,Arlington,VA,United States,DCA,KDCA,38.8521,-77.0377,15,America/New_York,A
+20,Newark Liberty International Airport,Newark,NJ,United States,EWR,KEWR,40.6925,-74.1687,18,America/New_York,A
